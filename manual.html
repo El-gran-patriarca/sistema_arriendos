@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Usuario - Sistema de Arriendos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin: 30px 0 15px 0;
+            font-size: 1.8em;
+            border-left: 4px solid #764ba2;
+            padding-left: 10px;
+        }
+        
+        h3 {
+            color: #444;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+        
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .tip {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .danger {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        .button-example {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            margin: 5px;
+            font-weight: bold;
+        }
+        
+        .icon {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        .step {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .shortcut {
+            background: #f5f5f5;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            display: inline-block;
+            margin: 2px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+        }
+        
+        .toc {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .toc a {
+            color: #764ba2;
+            text-decoration: none;
+            display: block;
+            padding: 5px 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+        
+        .toc a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 MANUAL DE USUARIO<br>Sistema de Gestión de Arriendos</h1>
+        
+        <div class="toc">
+            <h3>📑 Contenido</h3>
+            <a href="#inicio">🏁 Cómo Iniciar el Sistema</a>
+            <a href="#departamentos">🏠 Gestión de Departamentos</a>
+            <a href="#pagos">💰 Gestión de Pagos</a>
+            <a href="#estadisticas">📊 Ver Estadísticas</a>
+            <a href="#casos">🔍 Casos de Uso Comunes</a>
+            <a href="#consejos">💡 Consejos y Precauciones</a>
+            <a href="#problemas">🆘 Solución de Problemas</a>
+        </div>
+
+        <div id="inicio" class="section">
+            <h2>🏁 Cómo Iniciar el Sistema</h2>
+            
+            <div class="step">
+                <h3>Paso 1: Abrir el Sistema</h3>
+                <ol>
+                    <li>Vaya a la carpeta <code>D:\Mamá\sistema_arriendos</code></li>
+                    <li>Haga <strong>doble clic</strong> en <span class="button-example">iniciar_sistema.bat</span></li>
+                    <li>Espere unos segundos hasta que se abra el navegador</li>
+                    <li>Si no se abre, vaya manualmente a: <code>http://localhost:5000</code></li>
+                </ol>
+            </div>
+            
+            <div class="step">
+                <h3>Paso 2: Pantalla Principal</h3>
+                <p>Al entrar verá el <strong>Dashboard</strong> con:</p>
+                <ul>
+                    <li>📊 Tarjetas con resumen de información</li>
+                    <li>📈 Gráfico de ingresos mensuales</li>
+                    <li>🥧 Gráfico de ocupación</li>
+                    <li>📋 Lista de últimos pagos</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="departamentos" class="section">
+            <h2>🏠 Gestión de Departamentos</h2>
+            
+            <h3>Ver y Buscar Departamentos</h3>
+            <ol>
+                <li>Clic en <strong>"Departamentos"</strong> en el menú superior</li>
+                <li>Use los filtros disponibles:
+                    <ul>
+                        <li><strong>Por tipo:</strong> Departamento, Bodega, Estacionamiento</li>
+                        <li><strong>Por estado:</strong> Disponible, Arrendado, Mantenimiento</li>
+                        <li><strong>Búsqueda:</strong> Escriba el código (ej: 206, 216)</li>
+                    </ul>
+                </li>
+            </ol>
+            
+            <h3>Agregar Nuevo Departamento</h3>
+            <div class="step">
+                <ol>
+                    <li>Clic en <span class="button-example">+ Nuevo Departamento</span></li>
+                    <li>Complete los campos requeridos</li>
+                    <li>Clic en <strong>"Guardar"</strong></li>
+                </ol>
+            </div>
+            
+            <div class="warning">
+                <strong>⚠️ Importante:</strong> Al eliminar un departamento, se eliminarán también todos sus pagos asociados.
+            </div>
+        </div>
+
+        <div id="pagos" class="section">
+            <h2>💰 Gestión de Pagos</h2>
+            
+            <h3>Registrar Nuevo Pago</h3>
+            <div class="step">
+                <ol>
+                    <li>Clic en <span class="button-example">+ Registrar Pago</span></li>
+                    <li>Seleccione el departamento de la lista</li>
+                    <li>Ingrese mes, año y valor del arriendo</li>
+                    <li>Agregue gastos comunes si aplica</li>
+                    <li>El sistema calculará automáticamente:
+                        <ul>
+                            <li>✅ Comisión (10%)</li>
+                            <li>✅ % Boleta (13.75% de la comisión)</li>
+                            <li>✅ Depósito final</li>
+                        </ul>
+                    </li>
+                    <li>Clic en <strong>"Guardar"</strong></li>
+                </ol>
+            </div>
+            
+            <div class="tip">
+                <strong>💡 Consejo:</strong> Los cálculos se actualizan automáticamente al cambiar los valores.
+            </div>
+        </div>
+
+        <div id="estadisticas" class="section">
+            <h2>📊 Ver Estadísticas</h2>
+            
+            <p>Acceda a análisis detallados desde el menú <strong>"Estadísticas"</strong>:</p>
+            
+            <table>
+                <tr>
+                    <th>Métrica</th>
+                    <th>Descripción</th>
+                </tr>
+                <tr>
+                    <td>Tasa de Ocupación</td>
+                    <td>Porcentaje de propiedades arrendadas</td>
+                </tr>
+                <tr>
+                    <td>Ingresos del Año</td>
+                    <td>Total de arriendos cobrados</td>
+                </tr>
+                <tr>
+                    <td>Pagos Pendientes</td>
+                    <td>Cantidad y monto de pagos por cobrar</td>
+                </tr>
+                <tr>
+                    <td>Comisiones</td>
+                    <td>Total de comisiones generadas</td>
+                </tr>
+            </table>
+        </div>
+
+        <div id="casos" class="section">
+            <h2>🔍 Casos de Uso Comunes</h2>
+            
+            <h3>1️⃣ Registrar Pago Mensual</h3>
+            <ol>
+                <li>Vaya a <strong>Pagos</strong></li>
+                <li>Clic en <strong>"+ Registrar Pago"</strong></li>
+                <li>Seleccione departamento y mes</li>
+                <li>Ingrese montos</li>
+                <li>Marque como "Pagado"</li>
+                <li>Guardar</li>
+            </ol>
+            
+            <h3>2️⃣ Ver Pagos Pendientes</h3>
+            <ol>
+                <li>Vaya a <strong>Pagos</strong></li>
+                <li>En filtros, seleccione:
+                    <ul>
+                        <li>Mes actual</li>
+                        <li>Estado: "Pendiente"</li>
+                    </ul>
+                </li>
+            </ol>
+            
+            <h3>3️⃣ Cambiar Inquilino</h3>
+            <ol>
+                <li>Busque el departamento</li>
+                <li>Clic en editar ✏️</li>
+                <li>Cambie "Inquilino Actual"</li>
+                <li>Actualice valor si cambió</li>
+                <li>Guardar</li>
+            </ol>
+        </div>
+
+        <div id="consejos" class="section">
+            <h2>💡 Consejos y Precauciones</h2>
+            
+            <div class="tip">
+                <h3>✅ Buenas Prácticas</h3>
+                <ul>
+                    <li>Registre pagos inmediatamente al recibirlos</li>
+                    <li>Use el campo de notas para detalles importantes</li>
+                    <li>Revise los cálculos antes de guardar</li>
+                    <li>Haga respaldos semanales de la base de datos</li>
+                </ul>
+            </div>
+            
+            <div class="danger">
+                <h3>❌ Evitar</h3>
+                <ul>
+                    <li>No elimine departamentos con historial</li>
+                    <li>No cierre sin guardar cambios</li>
+                    <li>No modifique pagos procesados sin razón</li>
+                    <li>No apague mientras el sistema está abierto</li>
+                </ul>
+            </div>
+            
+            <h3>Atajos de Teclado</h3>
+            <p>
+                <span class="shortcut">Ctrl + F</span> Buscar en página<br>
+                <span class="shortcut">F5</span> Actualizar página<br>
+                <span class="shortcut">Ctrl + P</span> Imprimir
+            </p>
+        </div>
+
+        <div id="problemas" class="section">
+            <h2>🆘 Solución de Problemas</h2>
+            
+            <table>
+                <tr>
+                    <th>Problema</th>
+                    <th>Solución</th>
+                </tr>
+                <tr>
+                    <td>El sistema no abre</td>
+                    <td>Ejecute iniciar_sistema.bat como administrador</td>
+                </tr>
+                <tr>
+                    <td>No veo los datos</td>
+                    <td>Presione F5 para actualizar la página</td>
+                </tr>
+                <tr>
+                    <td>Los cálculos no se actualizan</td>
+                    <td>Haga clic fuera del campo o presione Tab</td>
+                </tr>
+                <tr>
+                    <td>Error al guardar</td>
+                    <td>Verifique que todos los campos obligatorios estén completos</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h2 style="color: white; border-left-color: white;">📞 Información de Contacto</h2>
+            <p><strong>Ubicación del sistema:</strong> D:\Mamá\sistema_arriendos</p>
+            <p><strong>Base de datos:</strong> arriendos.db (carpeta instance)</p>
+            <p><strong>Para iniciar:</strong> Doble clic en iniciar_sistema.bat</p>
+            <p><strong>URL del sistema:</strong> http://localhost:5000</p>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; color: #666;">
+            <p><strong>Sistema de Gestión de Arriendos</strong></p>
+            <p>Manual de Usuario - Versión 1.0</p>
+            <p>Septiembre 2025</p>
+        </div>
+    </div>
+</body>
+</html>

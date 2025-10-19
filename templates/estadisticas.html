@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}Estadísticas - Sistema de Arriendos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h2 mb-4">
+        <i class="bi bi-graph-up"></i> Estadísticas y Análisis
+    </h1>
+
+    <!-- Tarjetas de resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Tasa de Ocupación</h6>
+                    <h2 class="mb-0">{{ "%.1f"|format(tasa_ocupacion) }}%</h2>
+                    <small>Departamentos ocupados</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Ingresos del Año</h6>
+                    <h2 class="mb-0">{{ (ingresos_anuales|sum(attribute='total_arriendo')|default(0))|clp }}</h2>
+                    <small>Total {{ año_actual }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Pagos Pendientes</h6>
+                    <h2 class="mb-0">{{ pagos_pendientes.cantidad or 0 }}</h2>
+                    <small>{{ (pagos_pendientes.total or 0)|clp }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Comisiones del Año</h6>
+                    <h2 class="mb-0">{{ (ingresos_anuales|sum(attribute='total_comision')|default(0))|clp }}</h2>
+                    <small>Total comisiones</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos principales -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">Evolución de Ingresos {{ año_actual }}</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartIngresos" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">Distribución por Tipo de Propiedad</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartTipos" height="200"></canvas>
+                    <div class="mt-3">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Cantidad</th>
+                                    <th>Arriendo Promedio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in stats_tipo %}
+                                <tr>
+                                    <td>{{ stat.tipo }}</td>
+                                    <td>{{ stat.cantidad }}</td>
+                                    <td>{{ (stat.arriendo_promedio or 0)|clp }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla detallada de ingresos mensuales -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">Detalle de Ingresos Mensuales {{ año_actual }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Mes</th>
+                                    <th>Total Arriendos</th>
+                                    <th>Gastos Comunes</th>
+                                    <th>Comisiones</th>
+                                    <th>Depósitos</th>
+                                    <th>Ingreso Neto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                                                'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] %}
+                                {% for ingreso in ingresos_anuales %}
+                                <tr>
+                                    <td>{{ meses[ingreso.mes] }}</td>
+                                    <td>{{ (ingreso.total_arriendo or 0)|clp }}</td>
+                                    <td>{{ (ingreso.total_gastos or 0)|clp }}</td>
+                                    <td>{{ (ingreso.total_comision or 0)|clp }}</td>
+                                    <td>{{ (ingreso.total_deposito or 0)|clp }}</td>
+                                    <td><strong>{{ ((ingreso.total_arriendo or 0) - (ingreso.total_gastos or 0) - (ingreso.total_comision or 0))|clp }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                                {% if ingresos_anuales %}
+                                <tr class="table-info">
+                                    <td><strong>TOTAL</strong></td>
+                                    <td><strong>{{ (ingresos_anuales|sum(attribute='total_arriendo')|default(0))|clp }}</strong></td>
+                                    <td><strong>{{ (ingresos_anuales|sum(attribute='total_gastos')|default(0))|clp }}</strong></td>
+                                    <td><strong>{{ (ingresos_anuales|sum(attribute='total_comision')|default(0))|clp }}</strong></td>
+                                    <td><strong>{{ (ingresos_anuales|sum(attribute='total_deposito')|default(0))|clp }}</strong></td>
+                                    <td><strong>{{ ((ingresos_anuales|sum(attribute='total_arriendo')|default(0)) - (ingresos_anuales|sum(attribute='total_gastos')|default(0)) - (ingresos_anuales|sum(attribute='total_comision')|default(0)))|clp }}</strong></td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparativa anual -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">Comparativa Anual</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartComparativa" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Datos para los gráficos
+const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const ingresosData = {{ ingresos_anuales|tojson }};
+
+// Preparar datos para el gráfico de ingresos
+const datosIngresos = new Array(12).fill(0);
+const datosGastos = new Array(12).fill(0);
+const datosComisiones = new Array(12).fill(0);
+
+ingresosData.forEach(item => {
+    if (item.mes >= 1 && item.mes <= 12) {
+        datosIngresos[item.mes - 1] = item.total_arriendo || 0;
+        datosGastos[item.mes - 1] = item.total_gastos || 0;
+        datosComisiones[item.mes - 1] = item.total_comision || 0;
+    }
+});
+
+// Gráfico de evolución de ingresos
+const ctxIngresos = document.getElementById('chartIngresos').getContext('2d');
+new Chart(ctxIngresos, {
+    type: 'line',
+    data: {
+        labels: meses,
+        datasets: [{
+            label: 'Ingresos',
+            data: datosIngresos,
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.3
+        }, {
+            label: 'Gastos Comunes',
+            data: datosGastos,
+            borderColor: 'rgb(255, 99, 132)',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            tension: 0.3
+        }, {
+            label: 'Comisiones',
+            data: datosComisiones,
+            borderColor: 'rgb(255, 206, 86)',
+            backgroundColor: 'rgba(255, 206, 86, 0.2)',
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.dataset.label + ': $' + context.parsed.y.toLocaleString('es-CL');
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '$' + value.toLocaleString('es-CL');
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Gráfico de tipos de propiedad
+const statsData = {{ stats_tipo|tojson }};
+const ctxTipos = document.getElementById('chartTipos').getContext('2d');
+new Chart(ctxTipos, {
+    type: 'pie',
+    data: {
+        labels: statsData.map(s => s.tipo),
+        datasets: [{
+            data: statsData.map(s => s.cantidad),
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(255, 206, 86, 0.8)',
+                'rgba(75, 192, 192, 0.8)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+
+// Gráfico comparativo
+fetch('/api/ingresos-mensuales?año={{ año_actual }}')
+    .then(response => response.json())
+    .then(data => {
+        const ctxComparativa = document.getElementById('chartComparativa').getContext('2d');
+        new Chart(ctxComparativa, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Ingresos {{ año_actual }}',
+                    data: data.data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Ingresos: $' + context.parsed.y.toLocaleString('es-CL');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString('es-CL');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

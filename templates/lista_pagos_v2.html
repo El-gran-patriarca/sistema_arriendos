@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Pagos - Sistema de Arriendos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2"><i class="bi bi-cash-stack"></i> Gestión de Pagos</h1>
+        <a href="{{ url_for('nuevo_pago') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Registrar Pago</a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="filtroDepto" class="form-label">Departamento:</label>
+                    <select class="form-select" id="filtroDepto" onchange="filtrarPagos()">
+                        <option value="">Todos</option>
+                        {% for depto in departamentos %}
+                        <option value="{{ depto.codigo }}">{{ depto.codigo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filtroAnio" class="form-label">Año:</label>
+                    <select class="form-select" id="filtroAnio" onchange="filtrarPagos()">
+                        <option value="">Todos</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filtroEstado" class="form-label">Estado:</label>
+                    <select class="form-select" id="filtroEstado" onchange="filtrarPagos()">
+                        <option value="">Todos</option>
+                        <option value="Pagado">Pagado</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Atrasado">Atrasado</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="busqueda" class="form-label">Buscar Inquilino:</label>
+                    <input type="text" class="form-control" id="busqueda" placeholder="Nombre del inquilino..." onkeyup="filtrarPagos()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="tablaPagos">
+                    <thead>
+                        <tr>
+                            <th>Departamento</th>
+                            <th>Inquilino</th>
+                            <th>Periodo</th>
+                            <th>Valor Arriendo</th>
+                            <th>Multa por Atraso</th>
+                            <th>Total a Pagar</th>
+                            <th>Estado</th>
+                            <th>Vencimiento</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pago, depto in pagos %}
+                        <tr data-inquilino="{{ depto.inquilino_actual|lower }}" 
+                            data-depto="{{ depto.codigo }}" 
+                            data-anio="{{ pago.anio }}" 
+                            data-estado="{{ pago.estado_pago|lower }}">
+                            <td class="fw-bold">{{ depto.codigo }}</td>
+                            <td>{{ depto.inquilino_actual or '-' }}</td>
+                            <td>{{ pago.mes }}/{{ pago.anio }}</td>
+                            <td>{{ pago.valor_arriendo|clp }}</td>
+                            <td class="text-danger fw-bold">{{ pago.multa|clp if pago.multa > 0 else '-' }}</td>
+                            <td class="fw-bold">{{ (pago.valor_arriendo + pago.multa)|clp }}</td>
+                            <td>
+                                {% if pago.estado_pago == 'Pagado' %}
+                                    <span class="badge bg-success">Pagado</span>
+                                {% elif pago.estado_pago == 'Pendiente' %}
+                                    <span class="badge bg-warning">Pendiente</span>
+                                {% elif pago.estado_pago == 'Atrasado' %}
+                                    <span class="badge bg-danger">Atrasado</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ pago.estado_pago }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ pago.fecha_vencimiento.strftime('%d/%m/%Y') if pago.fecha_vencimiento else '-'}}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{{ url_for('editar_pago', id=pago.id) }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmarEliminar({{ pago.id }})" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filtrarPagos() {
+    const filtroDepto = document.getElementById('filtroDepto').value;
+    const filtroAnio = document.getElementById('filtroAnio').value;
+    const filtroEstado = document.getElementById('filtroEstado').value.toLowerCase();
+    const busqueda = document.getElementById('busqueda').value.toLowerCase();
+    const filas = document.getElementById('tablaPagos').querySelectorAll('tbody tr');
+
+    filas.forEach(fila => {
+        const depto = fila.dataset.depto;
+        const anio = fila.dataset.anio;
+        const estado = fila.dataset.estado;
+        const inquilino = fila.dataset.inquilino;
+
+        let mostrar = true;
+        if (filtroDepto && depto !== filtroDepto) mostrar = false;
+        if (filtroAnio && anio !== filtroAnio) mostrar = false;
+        if (filtroEstado && !estado.includes(filtroEstado)) mostrar = false;
+        if (busqueda && !inquilino.includes(busqueda)) mostrar = false;
+
+        fila.style.display = mostrar ? '' : 'none';
+    });
+}
+
+function confirmarEliminar(pagoId) {
+    if (confirm('¿Estás seguro de que quieres eliminar este pago? Esta acción no se puede deshacer.')) {
+        fetch(`/pago/${pagoId}/eliminar`, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error al eliminar el pago: ' + data.error);
+                }
+            });
+    }
+}
+</script>
+{% endblock %}

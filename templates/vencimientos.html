@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Vencimiento de Contratos - Sistema de Arriendos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h2 mb-4">
+        <i class="bi bi-calendar-check"></i> Contratos Próximos a Vencer
+    </h1>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> 
+        Mostrando contratos que vencen en los próximos 60 días.
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Departamento</th>
+                            <th>Inquilino Actual</th>
+                            <th>Fecha Fin de Contrato</th>
+                            <th>Días Restantes</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for depto in contratos %}
+                        <tr>
+                            <td class="fw-bold">{{ depto.codigo }} - {{ depto.direccion }}</td>
+                            <td>{{ depto.inquilino_actual or '-' }}</td>
+                            <td>{{ depto.fecha_fin_contrato.strftime('%d/%m/%Y') }}</td>
+                            <td>
+                                {% set dias = (depto.fecha_fin_contrato - now().date()).days %}
+                                <span class="badge {% if dias <= 30 %}bg-danger{% else %}bg-warning{% endif %}">
+                                    {{ dias }} días
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('editar_departamento', id=depto.id) }}" class="btn btn-sm btn-outline-primary" title="Gestionar Contrato">
+                                    <i class="bi bi-pencil"></i> Gestionar
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-3">No hay contratos por vencer en los próximos 60 días.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

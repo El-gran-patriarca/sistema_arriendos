@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if pago %}Editar{% else %}Nuevo{% endif %} Pago - Sistema de Arriendos
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-cash-stack"></i>
+                        {% if pago %}Editar Pago{% else %}Registrar Nuevo Pago{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" autocomplete="on">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="departamento_id" class="form-label">Departamento <span class="text-danger">*</span></label>
+                                <select class="form-select" id="departamento_id" name="departamento_id" required onchange="actualizarValorArriendo()">
+                                    <option value="">Seleccione un departamento...</option>
+                                    {% for depto in departamentos %}
+                                    <option value="{{ depto.id }}" 
+                                            data-valor="{{ depto.valor_arriendo }}"
+                                            {% if pago and pago.departamento_id == depto.id %}selected{% endif %}>
+                                        {{ depto.codigo }} - {{ depto.tipo }} 
+                                        {% if depto.inquilino_actual %}({{ depto.inquilino_actual }}){% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="mes" class="form-label">Mes <span class="text-danger">*</span></label>
+                                <select class="form-select" id="mes" name="mes" required>
+                                    <option value="">Seleccione...</option>
+                                    {% for i in range(1, 13) %}
+                                    <option value="{{ i }}" {% if pago and pago.mes == i %}selected{% endif %}>
+                                        {{ ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                                           'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'][i-1] }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="año" class="form-label">Año <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="año" name="año" 
+                                       value="{{ pago.año if pago else 2025 }}" min="2020" max="2030" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="valor_arriendo" class="form-label">Valor Arriendo <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="valor_arriendo" name="valor_arriendo" 
+                                           value="{{ pago.valor_arriendo|int if pago else '0' }}" min="0" step="1000" required
+                                           onchange="calcularValores()">
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="gastos_comunes" class="form-label">Gastos Comunes</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="gastos_comunes" name="gastos_comunes" 
+                                           value="{{ pago.gastos_comunes|int if pago else '0' }}" min="0" step="1000"
+                                           onchange="calcularValores()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="porcentaje_comision" class="form-label">% Comisión</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="porcentaje_comision" name="porcentaje_comision" 
+                                           value="{{ pago.porcentaje_comision if pago else '10' }}" min="0" max="100" step="0.1"
+                                           onchange="calcularValores()">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="estado_pago" class="form-label">Estado del Pago</label>
+                                <select class="form-select" id="estado_pago" name="estado_pago">
+                                    <option value="Pendiente" {% if pago and pago.estado_pago == 'Pendiente' %}selected{% endif %}>
+                                        Pendiente
+                                    </option>
+                                    <option value="Pagado" {% if pago and pago.estado_pago == 'Pagado' %}selected{% endif %}>
+                                        Pagado
+                                    </option>
+                                    <option value="Parcial" {% if pago and pago.estado_pago == 'Parcial' %}selected{% endif %}>
+                                        Parcial
+                                    </option>
+                                    <option value="Atrasado" {% if pago and pago.estado_pago == 'Atrasado' %}selected{% endif %}>
+                                        Atrasado
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="fecha_pago" class="form-label">Fecha de Pago</label>
+                                <input type="date" class="form-control" id="fecha_pago" name="fecha_pago" 
+                                       value="{{ pago.fecha_pago or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="card bg-light mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Resumen de Cálculos</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-1">Valor - Gastos Comunes: <strong>$<span id="valor_menos_gastos">0</span></strong></p>
+                                        <p class="mb-1">Comisión: <strong>$<span id="comision_calculada">0</span></strong></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1">% Boleta (13.75%): <strong>$<span id="porcentaje_boleta">0</span></strong></p>
+                                        <p class="mb-1">Depósito Final: <strong>$<span id="deposito_final">0</span></strong></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notas" class="form-label">Notas</label>
+                            <textarea class="form-control" id="notas" name="notas" rows="3">{{ pago.notas or '' }}</textarea>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('listar_pagos') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Volver
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i>
+                                {% if pago %}Actualizar{% else %}Guardar{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function actualizarValorArriendo() {
+    const select = document.getElementById('departamento_id');
+    const option = select.options[select.selectedIndex];
+    const valor = option.getAttribute('data-valor') || 0;
+    document.getElementById('valor_arriendo').value = Math.round(parseFloat(valor));
+    calcularValores();
+}
+
+function calcularValores() {
+    const valorArriendo = parseFloat(document.getElementById('valor_arriendo').value) || 0;
+    const gastosComunes = parseFloat(document.getElementById('gastos_comunes').value) || 0;
+    const porcentajeComision = parseFloat(document.getElementById('porcentaje_comision').value) || 0;
+    
+    const valorMenosGastos = valorArriendo - gastosComunes;
+    const comision = valorMenosGastos * (porcentajeComision / 100);
+    const porcentajeBoleta = comision * 0.1375;
+    const depositoFinal = valorMenosGastos - comision - porcentajeBoleta;
+    
+    document.getElementById('valor_menos_gastos').textContent = Math.round(valorMenosGastos).toLocaleString('es-CL');
+    document.getElementById('comision_calculada').textContent = Math.round(comision).toLocaleString('es-CL');
+    document.getElementById('porcentaje_boleta').textContent = Math.round(porcentajeBoleta).toLocaleString('es-CL');
+    document.getElementById('deposito_final').textContent = Math.round(depositoFinal).toLocaleString('es-CL');
+}
+
+// Calcular valores al cargar la página
+document.addEventListener('DOMContentLoaded', function() {
+    calcularValores();
+});
+</script>
+{% endblock %}

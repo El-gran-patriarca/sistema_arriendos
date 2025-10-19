@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if departamento %}Editar{% else %}Nuevo{% endif %} Departamento - Sistema de Arriendos
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-house-door" aria-hidden="true"></i>
+                        {% if departamento %}Editar Departamento{% else %}Nuevo Departamento{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" autocomplete="on">
+                        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab" aria-controls="general" aria-selected="true">
+                                    <i class="bi bi-info-circle" aria-hidden="true"></i> General
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="inquilino-tab" data-bs-toggle="tab" data-bs-target="#inquilino" type="button" role="tab" aria-controls="inquilino" aria-selected="false">
+                                    <i class="bi bi-person-badge" aria-hidden="true"></i> Inquilino
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="caracteristicas-tab" data-bs-toggle="tab" data-bs-target="#caracteristicas" type="button" role="tab" aria-controls="caracteristicas" aria-selected="false">
+                                    <i class="bi bi-list-check" aria-hidden="true"></i> Características
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="contrato-tab" data-bs-toggle="tab" data-bs-target="#contrato" type="button" role="tab" aria-controls="contrato" aria-selected="false">
+                                    <i class="bi bi-file-text" aria-hidden="true"></i> Contrato
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="venta-tab" data-bs-toggle="tab" data-bs-target="#venta" type="button" role="tab" aria-controls="venta" aria-selected="false">
+                                    <i class="bi bi-tag" aria-hidden="true"></i> Venta
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="documentos-tab" data-bs-toggle="tab" data-bs-target="#documentos" type="button" role="tab" aria-controls="documentos" aria-selected="false">
+                                    <i class="bi bi-paperclip" aria-hidden="true"></i> Documentos
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="myTabContent">
+                            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label for="codigo" class="form-label">Código <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="codigo" name="codigo" 
+                                               value="{{ departamento.codigo if departamento else '' }}" required>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="tipo" class="form-label">Tipo <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="tipo" name="tipo" required onchange="actualizarSubtipos()">
+                                            <option value="">Seleccione...</option>
+                                            <option value="Departamento" {% if departamento and departamento.tipo == 'Departamento' %}selected{% endif %}>Departamento</option>
+                                            <option value="Casa" {% if departamento and departamento.tipo == 'Casa' %}selected{% endif %}>Casa</option>
+                                            <option value="Oficina" {% if departamento and departamento.tipo == 'Oficina' %}selected{% endif %}>Oficina</option>
+                                            <option value="Bodega" {% if departamento and departamento.tipo == 'Bodega' %}selected{% endif %}>Bodega</option>
+                                            <option value="Estacionamiento" {% if departamento and departamento.tipo == 'Estacionamiento' %}selected{% endif %}>Estacionamiento</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="subtipo" class="form-label">Subtipo</label>
+                                        <select class="form-select" id="subtipo" name="subtipo"></select>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="estado" class="form-label">Estado</label>
+                                        <select class="form-select" id="estado" name="estado">
+                                            <option value="Disponible" {% if departamento and departamento.estado == 'Disponible' %}selected{% endif %}>Disponible</option>
+                                            <option value="Arrendado" {% if departamento and departamento.estado == 'Arrendado' %}selected{% endif %}>Arrendado</option>
+                                            <option value="Mantenimiento" {% if departamento and departamento.estado == 'Mantenimiento' %}selected{% endif %}>En Mantenimiento</option>
+                                            <option value="Reservado" {% if departamento and departamento.estado == 'Reservado' %}selected{% endif %}>Reservado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="direccion" class="form-label">Dirección</label>
+                                        <input type="text" class="form-control" id="direccion" name="direccion" 
+                                               value="{{ departamento.direccion if departamento else '' }}">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="comuna" class="form-label">Comuna</label>
+                                        <input type="text" class="form-control" id="comuna" name="comuna" 
+                                               value="{{ departamento.comuna if departamento else '' }}">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="region" class="form-label">Región</label>
+                                        <input type="text" class="form-control" id="region" name="region" 
+                                               value="{{ departamento.region if departamento else '' }}">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="propietario" class="form-label">Propietario</label>
+                                    <input type="text" class="form-control" id="propietario" name="propietario" 
+                                           value="{{ departamento.propietario if departamento else '' }}">
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="inquilino" role="tabpanel" aria-labelledby="inquilino-tab">
+                                <div class="alert alert-info">Información del arrendatario actual</div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="inquilino_actual" class="form-label">Nombre Completo</label>
+                                        <input type="text" class="form-control" id="inquilino_actual" name="inquilino_actual" 
+                                               value="{{ departamento.inquilino_actual if departamento else '' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="inquilino_rut" class="form-label">RUT</label>
+                                        <input type="text" class="form-control" id="inquilino_rut" name="inquilino_rut" 
+                                               value="{{ departamento.inquilino_rut if departamento else '' }}" placeholder="Ej: 12.345.678-9">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="inquilino_email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="inquilino_email" name="inquilino_email" 
+                                               value="{{ departamento.inquilino_email if departamento else '' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="inquilino_telefono" class="form-label">Teléfono</label>
+                                        <input type="tel" class="form-control" id="inquilino_telefono" name="inquilino_telefono" 
+                                               value="{{ departamento.inquilino_telefono if departamento else '' }}" placeholder="Ej: +56912345678">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="caracteristicas" role="tabpanel" aria-labelledby="caracteristicas-tab">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label for="metros_cuadrados" class="form-label">Metros Cuadrados</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="metros_cuadrados" name="metros_cuadrados" 
+                                                   value="{{ '%g'|format(departamento.metros_cuadrados) if departamento and departamento.metros_cuadrados is not none else '' }}" step="0.01">
+                                            <span class="input-group-text">m²</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="habitaciones" class="form-label">Habitaciones</label>
+                                        <input type="number" class="form-control" id="habitaciones" name="habitaciones" 
+                                               value="{{ departamento.habitaciones if departamento else '' }}" min="0">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="banos" class="form-label">Baños</label>
+                                        <input type="number" class="form-control" id="banos" name="banos" 
+                                               value="{{ departamento.banos if departamento else '' }}" min="0">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="piso" class="form-label">Piso</label>
+                                        <input type="number" class="form-control" id="piso" name="piso" 
+                                               value="{{ departamento.piso if departamento else '' }}" min="0">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label for="estacionamientos" class="form-label">Estacionamientos</label>
+                                        <input type="number" class="form-control" id="estacionamientos" name="estacionamientos" 
+                                               value="{{ departamento.estacionamientos|default('0', true) if departamento else '0' }}" min="0">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="bodegas" class="form-label">Bodegas</label>
+                                        <input type="number" class="form-control" id="bodegas" name="bodegas" 
+                                               value="{{ departamento.bodegas|default('0', true) if departamento else '0' }}" min="0">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="orientacion" class="form-label">Orientación</label>
+                                        <select class="form-select" id="orientacion" name="orientacion">
+                                            <option value="">Seleccione...</option>
+                                            <option value="Norte" {% if departamento and departamento.orientacion == 'Norte' %}selected{% endif %}>Norte</option>
+                                            <option value="Sur" {% if departamento and departamento.orientacion == 'Sur' %}selected{% endif %}>Sur</option>
+                                            <option value="Este" {% if departamento and departamento.orientacion == 'Este' %}selected{% endif %}>Este</option>
+                                            <option value="Oeste" {% if departamento and departamento.orientacion == 'Oeste' %}selected{% endif %}>Oeste</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <div class="form-check form-switch pt-4">
+                                            <input class="form-check-input" type="checkbox" id="amoblado" name="amoblado" 
+                                                   {% if departamento and departamento.amoblado %}checked{% endif %}>
+                                            <label class="form-check-label" for="amoblado">Amoblado</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="caracteristicas_adicionales" class="form-label">Características Adicionales</label>
+                                    <textarea class="form-control" id="caracteristicas_adicionales" name="caracteristicas_adicionales" 
+                                              rows="4">{{ departamento.caracteristicas_adicionales if departamento else '' }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="contrato" role="tabpanel" aria-labelledby="contrato-tab">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="valor_arriendo_contrato" class="form-label">Valor Arriendo Mensual</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" class="form-control" id="valor_arriendo_contrato" name="valor_arriendo_contrato" 
+                                                   value="{{ departamento.valor_arriendo|int if departamento and departamento.valor_arriendo is not none else '0' }}" min="0" step="1">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="gastos_comunes_aprox" class="form-label">Gastos Comunes Aprox.</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" class="form-control" id="gastos_comunes_aprox" name="gastos_comunes_aprox" 
+                                                   value="{{ departamento.gastos_comunes_aprox|int if departamento and departamento.gastos_comunes_aprox is not none else '' }}" min="0" step="1">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="contribuciones" class="form-label">Contribuciones</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input type="number" class="form-control" id="contribuciones" name="contribuciones" 
+                                                   value="{{ departamento.contribuciones|int if departamento and departamento.contribuciones is not none else '' }}" min="0" step="1">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="fecha_inicio_contrato" class="form-label">Fecha Inicio Contrato</label>
+                                        <input type="date" class="form-control" id="fecha_inicio_contrato" name="fecha_inicio_contrato" 
+                                               value="{{ departamento.fecha_inicio_contrato if departamento else '' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="fecha_fin_contrato" class="form-label">Fecha Fin Contrato</label>
+                                        <input type="date" class="form-control" id="fecha_fin_contrato" name="fecha_fin_contrato" 
+                                               value="{{ departamento.fecha_fin_contrato if departamento else '' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="venta" role="tabpanel" aria-labelledby="venta-tab">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="en_venta" name="en_venta" 
+                                           {% if departamento and departamento.en_venta %}checked{% endif %} onchange="toggleVentaFields()">
+                                    <label class="form-check-label" for="en_venta"><strong>Esta propiedad está en venta</strong></label>
+                                </div>
+                                <div id="venta_fields" style="{% if not (departamento and departamento.en_venta) %}display: none;{% endif %}">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="valor_venta" class="form-label">Valor de Venta</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">$</span>
+                                                <input type="number" class="form-control" id="valor_venta" name="valor_venta" 
+                                                       value="{{ departamento.valor_venta|int if departamento and departamento.valor_venta is not none else '' }}" min="0" step="1">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="valor_uf" class="form-label">Valor en UF</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="valor_uf" name="valor_uf" 
+                                                       value="{{ '%g'|format(departamento.valor_uf) if departamento and departamento.valor_uf is not none else '' }}" min="0" step="0.01">
+                                                <span class="input-group-text">UF</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="estado_venta" class="form-label">Estado Legal</label>
+                                            <select class="form-select" id="estado_venta" name="estado_venta">
+                                                <option value="">Seleccione...</option>
+                                                <option value="Sin gravamen" {% if departamento and departamento.estado_venta == 'Sin gravamen' %}selected{% endif %}>Sin gravamen</option>
+                                                <option value="Con hipoteca" {% if departamento and departamento.estado_venta == 'Con hipoteca' %}selected{% endif %}>Con hipoteca</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="documentos" role="tabpanel" aria-labelledby="documentos-tab">
+                                <div class="mb-3">
+                                    <label for="documentos" class="form-label">Subir Documentos</label>
+                                    <input type="file" class="form-control" id="documentos" name="documentos" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    <small class="text-muted">Formatos permitidos: PDF, DOC, DOCX, JPG, PNG.</small>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="tipo_documento" class="form-label">Tipo de Documento</label>
+                                        <select class="form-select" id="tipo_documento" name="tipo_documento">
+                                            <option value="Contrato">Contrato de Arriendo</option>
+                                            <option value="Escritura">Escritura</option>
+                                            <option value="Otro">Otro</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="descripcion_documento" class="form-label">Descripción</label>
+                                        <input type="text" class="form-control" id="descripcion_documento" name="descripcion_documento" placeholder="Descripción opcional">
+                                    </div>
+                                </div>
+                                {% if departamento and departamento.documentos %}
+                                <div class="mt-4">
+                                    <h6>Documentos Existentes:</h6>
+                                    <ul class="list-group">
+                                        {% for doc in departamento.documentos %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>
+                                                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> {{ doc.nombre_archivo }}
+                                            </span>
+                                            <a href="{{ url_for('descargar_documento', id=doc.id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-download" aria-hidden="true"></i> Descargar
+                                            </a>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('listar_departamentos') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                                {% if departamento %}Actualizar{% else %}Guardar{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function actualizarSubtipos() {
+    const tipo = document.getElementById('tipo').value;
+    const subtipo = document.getElementById('subtipo');
+    subtipo.innerHTML = '<option value="">Seleccione...</option>';
+    
+    let opciones = [];
+    if (tipo === 'Departamento' || tipo === 'Casa') {
+        opciones = ['1H+1B', '2H+1B', '2H+2B', '3H+2B', 'Monoambiente'];
+    }
+    
+    opciones.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt;
+        option.textContent = opt;
+        // Corregido: Comprobar si 'departamento' existe
+        {% if departamento %}
+        if ('{{ departamento.subtipo or '' }}' === opt) {
+            option.selected = true;
+        }
+        {% endif %}
+        subtipo.appendChild(option);
+    });
+}
+
+function toggleVentaFields() {
+    document.getElementById('venta_fields').style.display = document.getElementById('en_venta').checked ? 'block' : 'none';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    actualizarSubtipos();
+});
+</script>
+{% endblock %}

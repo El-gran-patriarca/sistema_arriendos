@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Propiedades - Sistema de Arriendos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2"><i class="bi bi-building"></i> Gestión de Propiedades</h1>
+        <a href="{{ url_for('nuevo_departamento') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nueva Propiedad</a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="filtroTipo" class="form-label">Tipo:</label>
+                    <select class="form-select" id="filtroTipo" onchange="filtrarTabla()">
+                        <option value="">Todos</option>
+                        <option value="Departamento">Departamento</option>
+                        <option value="Casa">Casa</option>
+                        <option value="Oficina">Oficina</option>
+                        <option value="Bodega">Bodega</option>
+                        <option value="Estacionamiento">Estacionamiento</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filtroEstado" class="form-label">Estado:</label>
+                    <select class="form-select" id="filtroEstado" onchange="filtrarTabla()">
+                        <option value="">Todos</option>
+                        <option value="Disponible">Disponible</option>
+                        <option value="Arrendado">Arrendado</option>
+                        <option value="Mantenimiento">En Mantenimiento</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filtroVenta" class="form-label">En Venta:</label>
+                    <select class="form-select" id="filtroVenta" onchange="filtrarTabla()">
+                        <option value="">Todos</option>
+                        <option value="1">Sí</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="busqueda" class="form-label">Buscar:</label>
+                    <input type="text" class="form-control" id="busqueda" placeholder="Código, dirección, inquilino..." onkeyup="filtrarTabla()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="tablaDepartamentos">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Dirección</th>
+                            <th>Inquilino</th>
+                            <th>Valor Arriendo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for depto in departamentos %}
+                        <tr data-tipo="{{ depto.tipo|lower }}" 
+                            data-estado="{{ depto.estado|lower }}" 
+                            data-venta="{{ '1' if depto.en_venta else '0' }}"
+                            data-busqueda="{{ (depto.codigo + ' ' + depto.direccion + ' ' + depto.inquilino_actual)|lower }}">
+                            <td class="fw-bold">{{ depto.codigo }}</td>
+                            <td>{{ depto.direccion or '-' }}<br><small class="text-muted">{{ depto.comuna or '' }}</small></td>
+                            <td>
+                                {% if depto.inquilino_actual %}
+                                    {{ depto.inquilino_actual }}
+                                    <br><small class="text-muted">{{ depto.inquilino_rut or '' }} | {{ depto.inquilino_telefono or '' }}</small>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ depto.valor_arriendo|clp }}</td>
+                            <td>
+                                {% if depto.estado == 'Disponible' %}
+                                    <span class="badge bg-success">Disponible</span>
+                                {% elif depto.estado == 'Arrendado' %}
+                                    <span class="badge bg-primary">Arrendado</span>
+                                {% else %}
+                                    <span class="badge bg-warning">{{ depto.estado }}</span>
+                                {% endif %}
+                                {% if depto.en_venta %}
+                                    <span class="badge bg-info">En Venta</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{{ url_for('editar_departamento', id=depto.id) }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+                                    <a href="{{ url_for('ver_documentos', id=depto.id) }}" class="btn btn-sm btn-outline-secondary" title="Ver Documentos"><i class="bi bi-paperclip"></i></a>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmarEliminar({{ depto.id }}, '{{ depto.codigo }}')" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filtrarTabla() {
+    const filtroTipo = document.getElementById('filtroTipo').value.toLowerCase();
+    const filtroEstado = document.getElementById('filtroEstado').value.toLowerCase();
+    const filtroVenta = document.getElementById('filtroVenta').value;
+    const busqueda = document.getElementById('busqueda').value.toLowerCase();
+    const filas = document.getElementById('tablaDepartamentos').querySelectorAll('tbody tr');
+
+    filas.forEach(fila => {
+        const tipo = fila.dataset.tipo;
+        const estado = fila.dataset.estado;
+        const venta = fila.dataset.venta;
+        const dataBusqueda = fila.dataset.busqueda;
+
+        let mostrar = true;
+        if (filtroTipo && !tipo.includes(filtroTipo)) mostrar = false;
+        if (filtroEstado && !estado.includes(filtroEstado)) mostrar = false;
+        if (filtroVenta && venta !== filtroVenta) mostrar = false;
+        if (busqueda && !dataBusqueda.includes(busqueda)) mostrar = false;
+
+        fila.style.display = mostrar ? '' : 'none';
+    });
+}
+
+function confirmarEliminar(deptoId, deptoCodigo) {
+    if (confirm(`¿Estás seguro de que quieres eliminar la propiedad ${deptoCodigo}? Se borrarán también todos sus pagos y documentos asociados.`)) {
+        fetch(`/departamento/${deptoId}/eliminar`, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error al eliminar la propiedad: ' + data.error);
+                }
+            });
+    }
+}
+</script>
+{% endblock %}
